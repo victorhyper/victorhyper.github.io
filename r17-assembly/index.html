@@ -69,15 +69,14 @@ main{display:flex;flex-direction:column}
 #map-purchases{display:none}
 #details.is-new-purchase{background:#fff0a8;border-inline-start:4px solid #c38a00;border-radius:7px;padding:8px 9px}
 .map-purchases-badge{font-size:.8em;color:#5b4100;background:#ffdd63;border-radius:5px;padding:2px 5px;font-weight:700}
-@media(max-width:900px){
- .map-work.with-purchases{display:grid;grid-template-columns:minmax(0,1fr) clamp(69px,18vw,100px);gap:7px;align-items:start}
- #map-purchases:not([hidden]){display:flex;flex-direction:column;min-width:0;margin:12px 0;max-height:min(43vh,430px);border:1px solid #d9ad33;border-radius:8px;overflow:hidden;background:#fff9dd}
- .map-purchases-title{background:#ffe17b;color:#473300;padding:5px 3px;text-align:center;font-size:13px;font-weight:750;white-space:nowrap}
- #map-purchase-rows{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px;display:grid;gap:4px}
- #map-purchase-rows button{width:100%;min-height:44px;padding:4px 2px;font-size:14px;color:#342500;background:#fff0a8;border-color:#e1c878;font-weight:650}
- #map-purchase-rows button[aria-pressed=true]{border:2px solid #976300;background:#ffd752}
- #map-purchase-rows button.is-done{background:#fff8d7}
-}
+/* Show the board-side purchase rail in both compact and wide layouts. */
+.map-work.with-purchases{display:grid;grid-template-columns:minmax(0,1fr) clamp(69px,18vw,100px);gap:7px;align-items:start}
+#map-purchases:not([hidden]){display:flex;flex-direction:column;min-width:0;margin:12px 0;max-height:min(43vh,430px);border:1px solid #d9ad33;border-radius:8px;overflow:hidden;background:#fff9dd}
+.map-purchases-title{background:#ffe17b;color:#473300;padding:5px 3px;text-align:center;font-size:13px;font-weight:750;white-space:nowrap}
+#map-purchase-rows{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px;display:grid;gap:4px}
+#map-purchase-rows button{width:100%;min-height:44px;padding:4px 2px;font-size:14px;color:#342500;background:#fff0a8;border-color:#e1c878;font-weight:650}
+#map-purchase-rows button[aria-pressed=true]{border:2px solid #976300;background:#ffd752}
+#map-purchase-rows button.is-done{background:#fff8d7}
 </style><header><div><small>工作台 / 离线使用</small><h1>Main 1.4 Lite 贴装助手</h1></div><div class="bar"><progress id="progress" value="0" max="1"></progress><strong id="count">0 / 0</strong><button id="materials-open" aria-haspopup="dialog">备料总表</button></div></header>
 <main><div class="mobile-switch" id="mobile-switch" role="group" aria-label="工作视图"><button id="pane-map" aria-pressed="true">板图</button><button id="pane-list" aria-pressed="false">清单 / 搜索</button><select id="quick-stage" aria-label="当前贴装类别"></select></div><div id="source" class="notice"></div><section class="panel order-panel" aria-label="建议贴装顺序"><strong>建议贴装顺序 <small>（当前板面）</small></strong><div id="steps" class="bar"></div><div id="stepHelp" class="muted"></div></section><div class="layout"><section class="panel" id="map-panel"><div class="bar"><button id="top" aria-pressed="true">顶面</button><button id="bottom" aria-pressed="false">底面</button><button id="names" aria-pressed="true">位号</button><button id="minus" aria-label="缩小">－</button><button id="plus" aria-label="放大">＋</button><button id="fit">全板</button><button id="locate">放大选中</button></div><small class="mobile-hint">点焊盘定位 · 单指拖动 · 双指缩放</small><div class="map-work" id="map-work"><div class="map"><svg id="svg" role="group" aria-label="元件位置图"></svg></div><aside id="map-purchases" aria-label="板图右侧的本次新购元件" hidden><div class="map-purchases-title">新购 <span id="map-purchases-count"></span></div><div id="map-purchase-rows" tabindex="0" aria-label="当前板面新购位号"></div></aside></div><small id="legend">金色：选中焊盘；浅青：周围焊盘；线条：原工程丝印。图上的位号提示不一定印在实板上。底面按从底面直接看绘制（左右镜像）。</small><small id="guide" class="format"></small><small id="map-status" role="status"></small></section>
 <section class="panel" id="list-panel"><div class="bar"><input id="q" type="search" autocapitalize="characters" autocomplete="off" enterkeyhint="search" spellcheck="false" placeholder="位号 / 料号 / 参数" aria-label="搜索物料"><select id="f" aria-label="筛选状态"><option value="all">全部</option><option value="todo">待贴</option><option value="done">已贴</option><option value="skip">暂缓</option><option value="dnp">DNP</option></select><button id="group" aria-pressed="false">同料</button></div><div class="details" id="details"></div><div class="bar"><button id="done" class="primary">标为已贴</button><button id="skip">暂缓</button><button id="next">下一颗待贴</button></div><p id="status" class="muted" role="status"></p><div id="rows" class="rows"></div></section></div>
