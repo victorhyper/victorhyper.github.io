@@ -61,6 +61,10 @@ main{display:flex;flex-direction:column}
 @media(max-width:420px){#materials-open{font-size:14px;padding:6px 8px}}
 .mat-section{display:grid;gap:8px}#materials .mat-section h3{margin:4px 0 0;padding:7px 9px;border-radius:7px;background:#e4efeb;color:#164b3f;font-size:16px;scroll-margin-top:5rem}.mat-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}#materials .mat-filters select{min-height:44px;font-size:16px;max-width:110px}#materials .mat-filters input{min-width:0}
 .buy-box{margin:10px 12px 0;border:1px solid #adc9bd;background:#e8f4ef;border-radius:10px;padding:10px}.buy-box .bar{justify-content:space-between}.buy-box details{margin-top:6px}.buy-box textarea{display:block;width:100%;min-height:68px;margin:6px 0;padding:8px;border:1px solid #abb8bf;border-radius:7px;font:16px system-ui}.buy-box p{margin:6px 0}.mat-priority{padding:8px;border-radius:10px;background:#e7f3ec;border:1px solid #b9d9c8}.mat-priority>h3{color:#15583f;padding:2px 4px;margin:4px 0}
+
+/* New purchases: keep yellow even when a row is selected. */
+#rows .row.is-new-purchase{background:#fff0a8!important;border-radius:7px;box-shadow:inset 3px 0 #c38a00}
+#rows .row.is-new-purchase.selected{outline:2px solid #9a6600;outline-offset:-2px}
 </style><header><div><small>工作台 / 离线使用</small><h1>Main 1.4 Lite 贴装助手</h1></div><div class="bar"><progress id="progress" value="0" max="1"></progress><strong id="count">0 / 0</strong><button id="materials-open" aria-haspopup="dialog">备料总表</button></div></header>
 <main><div class="mobile-switch" id="mobile-switch" role="group" aria-label="工作视图"><button id="pane-map" aria-pressed="true">板图</button><button id="pane-list" aria-pressed="false">清单 / 搜索</button><select id="quick-stage" aria-label="当前贴装类别"></select></div><div id="source" class="notice"></div><section class="panel order-panel" aria-label="建议贴装顺序"><strong>建议贴装顺序 <small>（当前板面）</small></strong><div id="steps" class="bar"></div><div id="stepHelp" class="muted"></div></section><div class="layout"><section class="panel" id="map-panel"><div class="bar"><button id="top" aria-pressed="true">顶面</button><button id="bottom" aria-pressed="false">底面</button><button id="names" aria-pressed="true">位号</button><button id="minus" aria-label="缩小">－</button><button id="plus" aria-label="放大">＋</button><button id="fit">全板</button><button id="locate">放大选中</button></div><small class="mobile-hint">点焊盘定位 · 单指拖动 · 双指缩放</small><div class="map"><svg id="svg" role="group" aria-label="元件位置图"></svg></div><small id="legend">金色：选中焊盘；浅青：周围焊盘；线条：原工程丝印。图上的位号提示不一定印在实板上。底面按从底面直接看绘制（左右镜像）。</small><small id="guide" class="format"></small><small id="map-status" role="status"></small></section>
 <section class="panel" id="list-panel"><div class="bar"><input id="q" type="search" autocapitalize="characters" autocomplete="off" enterkeyhint="search" spellcheck="false" placeholder="位号 / 料号 / 参数" aria-label="搜索物料"><select id="f" aria-label="筛选状态"><option value="all">全部</option><option value="todo">待贴</option><option value="done">已贴</option><option value="skip">暂缓</option><option value="dnp">DNP</option></select><button id="group" aria-pressed="false">同料</button></div><div class="details" id="details"></div><div class="bar"><button id="done" class="primary">标为已贴</button><button id="skip">暂缓</button><button id="next">下一颗待贴</button></div><p id="status" class="muted" role="status"></p><div id="rows" class="rows"></div></section></div>
@@ -158,7 +162,7 @@ $('done').disabled=$('skip').disabled=!p||!!p.dnp;$('done').textContent=p&&kind(
 const d=$('details');d.replaceChildren();if(p){d.append(html('div',p.ref+'  '+(p.value||p.mpn||''),'detailName'),html('div',[p.mpn===p.value?null:p.mpn,p.lcsc,p.pkg,p.side==='top'?'顶面':p.side==='bottom'?'底面':'板面未知',p.rot==null?'':p.rot+'°（源文件）'].filter(Boolean).join(' · '),'muted'),html('div',p.x==null?'无坐标':('X '+fmt(p.x)+' / Y '+fmt(p.y)+' mm（源坐标）'),'muted'));if(p.dnp)d.append(html('div','DNP：不要贴装','danger'));else if(/^(U|D|LED|J|Q)\d/i.test(p.ref))d.append(html('div','请按实物丝印和封装核对 Pin 1 / 极性 / 插座朝向；旋转值不能代替核对。','danger'));
 const g=board.parts.filter(a=>a.ref!==p.ref&&key(a)===key(p)&&!a.dnp);if(g.length){let chips=html('div','','chips');for(let a of [p,...g].sort(natural)){let b=html('button',a.ref+(kind(a)==='done'?' ✓':''));b.onclick=()=>{if(a.side&&side!==a.side){side=a.side;center=null}if(stage!=='all'&&category(a)!==stage)stage='all';select(a)};chips.append(b)}d.append(chips)}
 }else d.append(html('div','在图上点位号，或从清单选一颗。','muted'));
-const out=$('rows');let sy=out.scrollTop;out.replaceChildren();for(const a of ps){let row=html('div','','row');row.id='r-'+a.ref;if(a.ref===chosen)row.classList.add('selected');let l=html('button',a.ref);l.onclick=()=>{select(a);if(compact.matches)pane("map")};let desc=html('span',[a.value,a.lcsc||a.mpn||a.pkg,buyRefs.has(a.ref)?'新购 · 优先贴':''].filter(Boolean).join(' · '));let state=kind(a);let b=html('button',{todo:'待贴',done:'✓ 已贴',skip:'暂缓',dnp:'DNP'}[state]);b.disabled=!!a.dnp;b.setAttribute('aria-label',a.ref+' '+b.textContent+'，切换贴装状态');b.onclick=()=>{chosen=a.ref;toggle('done')};row.append(l,desc,b);out.append(row)}if(!ps.length)out.append(html('p','当前板面或筛选没有元件。','muted'));out.scrollTop=sy;
+const out=$('rows');let sy=out.scrollTop;out.replaceChildren();for(const a of ps){let row=html('div','','row');row.id='r-'+a.ref;const isNew=buyRefs.has(a.ref);if(isNew)row.classList.add('is-new-purchase');if(a.ref===chosen)row.classList.add('selected');let l=html('button',a.ref);l.onclick=()=>{select(a);if(compact.matches)pane("map")};let desc=html('span',[a.value,a.lcsc||a.mpn||a.pkg,isNew?'新购 · 优先贴':''].filter(Boolean).join(' · '));let state=kind(a);let b=html('button',{todo:'待贴',done:'✓ 已贴',skip:'暂缓',dnp:'DNP'}[state]);b.disabled=!!a.dnp;b.setAttribute('aria-label',a.ref+' '+b.textContent+'，切换贴装状态');b.onclick=()=>{chosen=a.ref;toggle('done')};row.append(l,desc,b);out.append(row)}if(!ps.length)out.append(html('p','当前板面或筛选没有元件。','muted'));out.scrollTop=sy;
 stageUI();quickStage();draw(ps,p);mobileState(p)}
 function draw(ps,p){
 const root=$('svg');root.replaceChildren();let all=board.parts.filter(a=>a.x!=null&&a.y!=null&&a.side);
@@ -378,5 +382,28 @@ $('mat-export').onclick=()=>{
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
 
+function applyPurchaseLink(){
+ const fragment=location.hash;
+ if(!fragment.startsWith('#new-purchases='))return;
+ const raw=fragment.slice('#new-purchases='.length);
+ if(!/^[A-Z][0-9]{1,5}(?:,\s*[A-Z][0-9]{1,5}){0,199}$/.test(raw))return;
+ if(fingerprint(board)!==fingerprint(base)){
+  pane('list',false);
+  $('status').textContent='这份新购清单适用于内置 R17，请切回内置 R17 后重新打开链接。';
+  return;
+ }
+ const incoming=[...new Set(raw.split(',').map(s=>s.trim()))];
+ const allowed=new Set(board.parts.filter(p=>!p.dnp).map(p=>p.ref));
+ if(!incoming.every(ref=>allowed.has(ref)))return;
+ buyTokens=[...new Set([...buyTokens,...incoming])];
+ buyRefs=resolveBuy(buyTokens.join('\n')).refs;
+ const saved=storage.set(buyKey(),JSON.stringify(buyTokens));
+ if(saved)try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+ pane('list',false);
+ render();
+ $('status').textContent='本次新购已用黄色标出。'+(saved?'':'当前浏览器不允许保存标记。');
+}
 setBoard(board);
+applyPurchaseLink();
+window.addEventListener('hashchange',applyPurchaseLink);
 </script></html>
